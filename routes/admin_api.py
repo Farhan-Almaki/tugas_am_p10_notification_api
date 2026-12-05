@@ -7,6 +7,7 @@ Semua endpoint di sini wajib header:  X-API-Key: <ADMIN_API_KEY dari .env>
 | GET    | /api/stats                  | ringkasan jumlah data                       |
 | GET    | /api/users                  | daftar user (?search=&prodi=&role=&angkatan=)|
 | GET    | /api/users/<id>             | detail user + device + statistik            |
+| GET    | /api/users/<id>/notifications | riwayat notifikasi milik satu user        |
 | PUT    | /api/users/<id>             | ubah data user (termasuk role & is_active)  |
 | DELETE | /api/users/<id>             | hapus user                                  |
 | GET    | /api/prodi                  | daftar prodi yang ada (untuk dropdown)      |
@@ -96,6 +97,28 @@ def get_user(user_id):
         (user_id,),
     )
     return ok(user)
+
+
+@bp.get("/users/<int:user_id>/notifications")
+def get_user_notifications(user_id):
+    if query_one("SELECT id FROM users WHERE id = %s", (user_id,)) is None:
+        return error("User tidak ditemukan", 404)
+    rows = query_all(
+        "SELECT n.id, n.target_type, n.target, n.title, n.body, n.image_url, n.data, "
+        "n.created_at, r.is_read, r.read_at "
+        "FROM notification_recipients r "
+        "JOIN notifications n ON n.id = r.notification_id "
+        "WHERE r.user_id = %s "
+        "ORDER BY n.created_at DESC, n.id DESC",
+        (user_id,),
+    )
+    items = []
+    for r in rows:
+        item = clean_notification(r)
+        item["is_read"] = bool(r["is_read"])
+        item["read_at"] = r["read_at"]
+        items.append(item)
+    return ok(items, total=len(items))
 
 
 @bp.put("/users/<int:user_id>")
