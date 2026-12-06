@@ -47,6 +47,10 @@
         <button type="button" class="danger" id="btnDelete">Hapus User</button>
     </form>
     <div id="editMsg" class="alert" hidden></div>
+
+    <hr style="margin: 18px 0; border: 0; border-top: 1px solid #e5e7eb;">
+    <h3>Riwayat Notifikasi User</h3>
+    <ul id="userNotifs" class="muted"><li>Memuat...</li></ul>
 </div>
 {% endblock %}
 
@@ -86,7 +90,10 @@ async function loadUsers() {
 }
 
 async function openUser(id) {
-    const { data: u } = await api('GET', `/api/users/${id}`);
+    const [{ data: u }, { data: notifs }] = await Promise.all([
+        api('GET', `/api/users/${id}`),
+        api('GET', `/api/users/${id}/notifications`)
+    ]);
     currentId = id;
     $('editEmail').textContent = u.email;
     $('fName').value = u.name || '';
@@ -98,6 +105,11 @@ async function openUser(id) {
     $('fActive').checked = u.is_active;
     $('fDevices').textContent = `${u.devices.length} device · menerima ${u.notification_stats.received} notifikasi, ` +
         `${u.notification_stats.read_count} sudah dibaca`;
+    $('userNotifs').innerHTML = notifs.length
+        ? notifs.map(n => `<li><b>${esc(n.title)}</b> — ${esc(n.body)} ` +
+            (n.is_read ? `<span class="badge green">dibaca ${formatDate(n.read_at)}</span>` : '<span class="badge">belum dibaca</span>') +
+            `</li>`).join('')
+        : '<li>Belum pernah menerima notifikasi</li>';
     $('editMsg').hidden = true;
     $('editCard').hidden = false;
     $('editCard').scrollIntoView({ behavior: 'smooth' });
@@ -127,7 +139,6 @@ $('editForm').addEventListener('submit', async (e) => {
 $('btnCancel').addEventListener('click', () => { $('editCard').hidden = true; });
 
 $('btnDelete').addEventListener('click', async () => {
-    // Konfirmasi dua langkah tanpa dialog browser: klik pertama mengubah tombol
     const btn = $('btnDelete');
     if (btn.dataset.confirm !== '1') {
         btn.dataset.confirm = '1';
