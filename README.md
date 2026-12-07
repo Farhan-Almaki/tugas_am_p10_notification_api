@@ -36,6 +36,7 @@ notification_api/
 │   └── web.py                       ← halaman HTML web admin
 ├── templates/                       ← send, users, devices, history (data diambil via fetch)
 ├── static/api.js                    ← fungsi api() untuk memanggil API dari browser
+├── screenshots/                     ← dokumentasi pengujian (ss1.png, ss2.png)
 ├── schema.sql                       ← struktur database
 ├── seed.sql                         ← data contoh
 ├── Dockerfile, docker-compose.yml   ← alternatif menjalankan dengan Docker
@@ -87,3 +88,10 @@ docker compose up --build       # Ctrl+C untuk berhenti
 3. Jalankan ke-8 request pengujian (`Get Stats`, `List Users Filter`, `Detail User`, `Riwayat Notifikasi User`, `Update Data User`, `Kirim Notifikasi Satu User`, `Kirim Notifikasi Per Prodi`, dan `Riwayat Semua Notifikasi`).
 
 > ⚠️ File `.env` dan `service-account.json` berisi kredensial rahasia sehingga sudah dikecualikan melalui `.gitignore` dan tidak diunggah ke repositori ini.
+
+## Dokumentasi Pengujian Notifikasi
+
+| Web Admin (Kirim Notifikasi) | Hasil Notifikasi Masuk |
+| :---: | :---: |
+| ![Web Admin](screenshots/ss1.png) | ![Hasil Notifikasi Masuk](screenshots/ss2.jpeg) |
+| Pengiriman notifikasi dari dashboard web admin ke target pengguna / FCM. | Tampilan notifikasi yang berhasil diterima pada perangkat / aplikasi. |
